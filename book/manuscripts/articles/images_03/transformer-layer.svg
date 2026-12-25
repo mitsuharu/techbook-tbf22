@@ -1,61 +1,62 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 120" width="420" height="120" font-family="'Noto Sans JP', sans-serif">
-  <rect width="420" height="120" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 128" width="420" height="128" font-family="'Noto Sans JP', sans-serif">
+  <rect width="420" height="128" fill="#ffffff"/>
 
   <!-- Input -->
-  <rect x="8" y="42" width="46" height="32" rx="5" fill="#f8fafc" stroke="#64748b"/>
-  <text x="31" y="62" text-anchor="middle" font-size="10" fill="#1e293b">入力 x</text>
+  <rect x="8" y="46" width="46" height="32" rx="4" fill="#ffffff" stroke="#111827" stroke-width="1.2"/>
+  <text x="31" y="66" text-anchor="middle" font-size="10" fill="#111827">入力 x</text>
 
-  <!-- Arrow to Norm1 -->
-  <line x1="54" y1="58" x2="68" y2="58" stroke="#475569" stroke-width="1.2"/>
-  <polygon points="68,55 73,58 68,61" fill="#475569"/>
+  <line x1="54" y1="62" x2="68" y2="62" stroke="#111827" stroke-width="1.2"/>
+  <polygon points="68,59 73,62 68,65" fill="#111827"/>
 
-  <!-- Attention block -->
-  <rect x="73" y="42" width="54" height="32" rx="5" fill="#f1f5f9" stroke="#64748b"/>
-  <text x="100" y="62" text-anchor="middle" font-size="9.5" fill="#1e293b">RMSNorm</text>
+  <!-- Norm1 -->
+  <rect x="73" y="46" width="54" height="32" rx="4" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.1"/>
+  <text x="100" y="66" text-anchor="middle" font-size="9.5" fill="#111827">RMSNorm</text>
 
-  <line x1="127" y1="58" x2="136" y2="58" stroke="#475569" stroke-width="1.2"/>
-  <polygon points="136,55 141,58 136,61" fill="#475569"/>
+  <line x1="127" y1="62" x2="136" y2="62" stroke="#111827" stroke-width="1.2"/>
+  <polygon points="136,59 141,62 136,65" fill="#111827"/>
 
-  <rect x="141" y="42" width="58" height="32" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.3"/>
-  <text x="170" y="62" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1e3a8a">Attention</text>
+  <!-- Attention -->
+  <rect x="141" y="46" width="58" height="32" rx="4" fill="#e5e7eb" stroke="#111827" stroke-width="1.6"/>
+  <text x="170" y="66" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#111827">Attention</text>
 
-  <line x1="199" y1="58" x2="208" y2="58" stroke="#475569" stroke-width="1.2"/>
+  <line x1="199" y1="62" x2="208" y2="62" stroke="#111827" stroke-width="1.2"/>
 
   <!-- Add1 circle -->
-  <circle cx="218" cy="58" r="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
-  <text x="218" y="62" text-anchor="middle" font-size="12" font-weight="bold" fill="#92400e">+</text>
+  <circle cx="218" cy="62" r="10" fill="#ffffff" stroke="#111827" stroke-width="1.4"/>
+  <text x="218" y="66" text-anchor="middle" font-size="12" font-weight="bold" fill="#111827">+</text>
 
   <!-- Residual 1 arc -->
-  <path d="M 60 58 L 60 22 L 218 22 L 218 42" fill="none" stroke="#d97706" stroke-width="1.2"/>
-  <polygon points="215,42 221,42 218,48" fill="#d97706"/>
-  <text x="139" y="17" text-anchor="middle" font-size="9" fill="#92400e">残差接続（x を足す）</text>
+  <path d="M 60 62 L 60 24 L 218 24 L 218 46" fill="none" stroke="#111827" stroke-width="1.2" stroke-dasharray="4 2"/>
+  <polygon points="215,46 221,46 218,52" fill="#111827"/>
+  <text x="139" y="17" text-anchor="middle" font-size="9" fill="#111827">残差接続（x を足す）</text>
 
   <!-- Arrow to Norm2 -->
-  <line x1="228" y1="58" x2="242" y2="58" stroke="#475569" stroke-width="1.2"/>
-  <polygon points="242,55 247,58 242,61" fill="#475569"/>
+  <line x1="228" y1="62" x2="242" y2="62" stroke="#111827" stroke-width="1.2"/>
+  <polygon points="242,59 247,62 242,65" fill="#111827"/>
 
-  <!-- MLP block -->
-  <rect x="247" y="42" width="54" height="32" rx="5" fill="#f1f5f9" stroke="#64748b"/>
-  <text x="274" y="62" text-anchor="middle" font-size="9.5" fill="#1e293b">RMSNorm</text>
+  <!-- Norm2 -->
+  <rect x="247" y="46" width="54" height="32" rx="4" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.1"/>
+  <text x="274" y="66" text-anchor="middle" font-size="9.5" fill="#111827">RMSNorm</text>
 
-  <line x1="301" y1="58" x2="310" y2="58" stroke="#475569" stroke-width="1.2"/>
-  <polygon points="310,55 315,58 310,61" fill="#475569"/>
+  <line x1="301" y1="62" x2="310" y2="62" stroke="#111827" stroke-width="1.2"/>
+  <polygon points="310,59 315,62 310,65" fill="#111827"/>
 
-  <rect x="315" y="42" width="46" height="32" rx="5" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.3"/>
-  <text x="338" y="62" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#166534">MLP</text>
+  <!-- MLP -->
+  <rect x="315" y="46" width="46" height="32" rx="4" fill="#e5e7eb" stroke="#111827" stroke-width="1.6"/>
+  <text x="338" y="66" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#111827">MLP</text>
 
-  <line x1="361" y1="58" x2="370" y2="58" stroke="#475569" stroke-width="1.2"/>
+  <line x1="361" y1="62" x2="370" y2="62" stroke="#111827" stroke-width="1.2"/>
 
   <!-- Add2 circle -->
-  <circle cx="380" cy="58" r="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
-  <text x="380" y="62" text-anchor="middle" font-size="12" font-weight="bold" fill="#92400e">+</text>
+  <circle cx="380" cy="62" r="10" fill="#ffffff" stroke="#111827" stroke-width="1.4"/>
+  <text x="380" y="66" text-anchor="middle" font-size="12" font-weight="bold" fill="#111827">+</text>
 
   <!-- Residual 2 arc -->
-  <path d="M 235 58 L 235 96 L 380 96 L 380 74" fill="none" stroke="#d97706" stroke-width="1.2"/>
-  <polygon points="377,74 383,74 380,68" fill="#d97706"/>
-  <text x="307" y="110" text-anchor="middle" font-size="9" fill="#92400e">残差接続</text>
+  <path d="M 235 62 L 235 102 L 380 102 L 380 78" fill="none" stroke="#111827" stroke-width="1.2" stroke-dasharray="4 2"/>
+  <polygon points="377,78 383,78 380,72" fill="#111827"/>
+  <text x="307" y="118" text-anchor="middle" font-size="9" fill="#111827">残差接続</text>
 
   <!-- Out arrow -->
-  <line x1="390" y1="58" x2="408" y2="58" stroke="#475569" stroke-width="1.2"/>
-  <polygon points="408,55 413,58 408,61" fill="#475569"/>
+  <line x1="390" y1="62" x2="408" y2="62" stroke="#111827" stroke-width="1.2"/>
+  <polygon points="408,59 413,62 408,65" fill="#111827"/>
 </svg>
