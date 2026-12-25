@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 166" width="420" height="166" font-family="'Noto Sans JP', sans-serif">
+  <rect width="420" height="166" fill="#ffffff"/>
+
+  <!-- Row 1: 1 -> 2 -> 3 -->
+  <rect x="12" y="12" width="110" height="40" rx="5" fill="#ffffff" stroke="#111827" stroke-width="1.2"/>
+  <text x="67" y="29" text-anchor="middle" font-size="10" font-weight="bold" fill="#111827">1. 入力テキスト</text>
+  <text x="67" y="43" text-anchor="middle" font-size="9" fill="#374151">「日本の首都は」</text>
+
+  <line x1="122" y1="32" x2="146" y2="32" stroke="#111827" stroke-width="1.2"/>
+  <polygon points="146,29 152,32 146,35" fill="#111827"/>
+
+  <rect x="152" y="12" width="114" height="40" rx="5" fill="#f3f4f6" stroke="#111827" stroke-width="1.2"/>
+  <text x="209" y="29" text-anchor="middle" font-size="10" font-weight="bold" fill="#111827">2. トークナイザ</text>
+  <text x="209" y="43" text-anchor="middle" font-size="9" fill="#374151">整数 ID 列へ変換</text>
+
+  <line x1="266" y1="32" x2="290" y2="32" stroke="#111827" stroke-width="1.2"/>
+  <polygon points="290,29 296,32 290,35" fill="#111827"/>
+
+  <rect x="296" y="12" width="112" height="40" rx="5" fill="#f3f4f6" stroke="#111827" stroke-width="1.2"/>
+  <text x="352" y="29" text-anchor="middle" font-size="10" font-weight="bold" fill="#111827">3. 埋め込み</text>
+  <text x="352" y="43" text-anchor="middle" font-size="9" fill="#374151">ベクトル列へ変換</text>
+
+  <!-- Connector down from 3 to 4 -->
+  <line x1="352" y1="52" x2="352" y2="74" stroke="#111827" stroke-width="1.2"/>
+  <polygon points="349,74 355,74 352,80" fill="#111827"/>
+
+  <!-- Row 2: 5 <- 4 -->
+  <rect x="242" y="80" width="166" height="42" rx="5" fill="#e5e7eb" stroke="#111827" stroke-width="1.8"/>
+  <text x="325" y="98" text-anchor="middle" font-size="10" font-weight="bold" fill="#111827">4. Transformer 層 (× 数十層)</text>
+  <text x="325" y="113" text-anchor="middle" font-size="9" fill="#111827">Attention と MLP をくり返す</text>
+
+  <line x1="242" y1="101" x2="206" y2="101" stroke="#111827" stroke-width="1.2"/>
+  <polygon points="206,98 200,101 206,104" fill="#111827"/>
+
+  <rect x="12" y="80" width="188" height="42" rx="5" fill="#ffffff" stroke="#111827" stroke-width="1.8"/>
+  <text x="106" y="98" text-anchor="middle" font-size="10" font-weight="bold" fill="#111827">5. LM Head + サンプラー</text>
+  <text x="106" y="113" text-anchor="middle" font-size="9" fill="#374151">次の 1 トークン（例：「東京」）を選ぶ</text>
+
+  <!-- Loop back annotation with clear spacing -->
+  <path d="M 106 122 L 106 150 L 352 150 L 352 128" fill="none" stroke="#111827" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <polygon points="349,128 355,128 352,122" fill="#111827"/>
+  <rect x="120" y="140" width="218" height="18" fill="#ffffff"/>
+  <text x="229" y="153" text-anchor="middle" font-size="9" fill="#111827">選んだ 1 トークンを末尾に足してくり返す</text>
+</svg>

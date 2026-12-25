@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 242" width="420" height="242" font-family="'Noto Sans JP', sans-serif">
+  <rect width="420" height="242" fill="#ffffff"/>
+
+  <!-- Layer headers -->
+  <text x="64" y="22" text-anchor="middle" font-size="11" font-weight="bold" fill="#111827">入力層</text>
+  <text x="64" y="36" text-anchor="middle" font-size="9.5" fill="#4b5563">(3 ノード)</text>
+
+  <text x="196" y="22" text-anchor="middle" font-size="11" font-weight="bold" fill="#111827">隠れ層</text>
+  <text x="196" y="36" text-anchor="middle" font-size="9.5" fill="#4b5563">(4 ノード + SiLU)</text>
+
+  <text x="322" y="22" text-anchor="middle" font-size="11" font-weight="bold" fill="#111827">出力層</text>
+  <text x="322" y="36" text-anchor="middle" font-size="9.5" fill="#4b5563">(2 ノード)</text>
+
+  <!-- Edges: Input -> Hidden -->
+  <g stroke="#9ca3af" stroke-width="1">
+    <line x1="80" y1="74" x2="180" y2="102"/>
+    <line x1="80" y1="74" x2="180" y2="146"/>
+    <line x1="80" y1="74" x2="180" y2="190"/>
+
+    <line x1="80" y1="124" x2="180" y2="58"/>
+    <line x1="80" y1="124" x2="180" y2="102"/>
+    <line x1="80" y1="124" x2="180" y2="146"/>
+    <line x1="80" y1="124" x2="180" y2="190"/>
+
+    <line x1="80" y1="174" x2="180" y2="58"/>
+    <line x1="80" y1="174" x2="180" y2="102"/>
+    <line x1="80" y1="174" x2="180" y2="146"/>
+    <line x1="80" y1="174" x2="180" y2="190"/>
+  </g>
+  <!-- Highlighted sample weight edge (thick black) -->
+  <line x1="80" y1="74" x2="180" y2="58" stroke="#111827" stroke-width="2.2"/>
+  <text x="128" y="55" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#111827">重み w₀₀</text>
+
+  <!-- Edges: Hidden -> Output -->
+  <g stroke="#9ca3af" stroke-width="1">
+    <line x1="212" y1="58" x2="306" y2="96"/>
+    <line x1="212" y1="58" x2="306" y2="154"/>
+    <line x1="212" y1="102" x2="306" y2="96"/>
+    <line x1="212" y1="102" x2="306" y2="154"/>
+    <line x1="212" y1="146" x2="306" y2="96"/>
+    <line x1="212" y1="146" x2="306" y2="154"/>
+    <line x1="212" y1="190" x2="306" y2="96"/>
+    <line x1="212" y1="190" x2="306" y2="154"/>
+  </g>
+
+  <!-- Input nodes (white, solid border) -->
+  <g fill="#ffffff" stroke="#111827" stroke-width="1.4">
+    <circle cx="64" cy="74" r="16"/>
+    <circle cx="64" cy="124" r="16"/>
+    <circle cx="64" cy="174" r="16"/>
+  </g>
+  <g text-anchor="middle" font-size="11" fill="#111827">
+    <text x="64" y="78">x₀</text>
+    <text x="64" y="128">x₁</text>
+    <text x="64" y="178">x₂</text>
+  </g>
+
+  <!-- Hidden nodes (light gray fill, thick border) -->
+  <g fill="#e5e7eb" stroke="#111827" stroke-width="1.6">
+    <circle cx="196" cy="58" r="16"/>
+    <circle cx="196" cy="102" r="16"/>
+    <circle cx="196" cy="146" r="16"/>
+    <circle cx="196" cy="190" r="16"/>
+  </g>
+  <g text-anchor="middle" font-size="11" font-weight="bold" fill="#111827">
+    <text x="196" y="62">h₀</text>
+    <text x="196" y="106">h₁</text>
+    <text x="196" y="150">h₂</text>
+    <text x="196" y="194">h₃</text>
+  </g>
+
+  <!-- Output nodes (white, double circle) -->
+  <g fill="#ffffff" stroke="#111827" stroke-width="1.4">
+    <circle cx="322" cy="96" r="16"/>
+    <circle cx="322" cy="154" r="16"/>
+  </g>
+  <g fill="none" stroke="#111827" stroke-width="0.9">
+    <circle cx="322" cy="96" r="13"/>
+    <circle cx="322" cy="154" r="13"/>
+  </g>
+  <g text-anchor="middle" font-size="11" fill="#111827">
+    <text x="322" y="100">z₀</text>
+    <text x="322" y="158">z₁</text>
+  </g>
+
+  <!-- Softmax output -->
+  <line x1="338" y1="96" x2="362" y2="96" stroke="#111827" stroke-width="1.2"/>
+  <line x1="338" y1="154" x2="362" y2="154" stroke="#111827" stroke-width="1.2"/>
+  <rect x="364" y="76" width="48" height="98" rx="6" fill="#f3f4f6" stroke="#111827" stroke-width="1.2"/>
+  <text x="388" y="104" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#111827">Softmax</text>
+  <text x="388" y="128" text-anchor="middle" font-size="10" fill="#111827">p₀ (犬)</text>
+  <text x="388" y="148" text-anchor="middle" font-size="10" fill="#111827">p₁ (猫)</text>
+
+  <!-- Footer caption with ample margin below h3 (bottom y=206) -->
+  <text x="210" y="230" text-anchor="middle" font-size="9.5" fill="#374151">各矢印（線）に重みがあり、前の層の出力に掛けて足し合わせる</text>
+</svg>

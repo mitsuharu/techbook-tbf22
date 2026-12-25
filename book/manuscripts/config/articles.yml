@@ -1,5 +1,8 @@
-# 記事の順番を制御するファイル（オプション）
-# このファイルを削除すると、articles ディレクトリ内のファイルがアルファベット順で自動設定されます。
-# 記事ファイルのファイル名のみを記載してください（パスは不要）。
-# - sample0.md
-# - sample1.md
+# 各章の順番を制御するファイル
+- 01-neural-network-basics.md
+- 02-swift-mlp-inference.md
+- 03-llm-and-transformer.md
+- 04-amatsubame-architecture.md
+- 05-amatsubame-optimization.md
+- 06-retrospective.md
+- 07-appendix-models-and-gguf.md

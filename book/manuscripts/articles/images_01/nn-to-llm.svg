@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 252" width="420" height="252" font-family="'Noto Sans JP', sans-serif">
+  <rect width="420" height="252" fill="#ffffff"/>
+
+  <!-- Top Section: 3-layer NN -->
+  <rect x="8" y="6" width="404" height="62" rx="6" fill="#ffffff" stroke="#64748b" stroke-width="1"/>
+  <text x="18" y="22" font-size="10" font-weight="bold" fill="#111827">3 層ニューラルネットワーク</text>
+
+  <rect x="18" y="30" width="66" height="30" rx="4" fill="#ffffff" stroke="#475569" stroke-width="1"/>
+  <text x="51" y="49" text-anchor="middle" font-size="9.5" fill="#111827">数値入力</text>
+
+  <line x1="84" y1="45" x2="108" y2="45" stroke="#111827" stroke-width="1.2"/>
+  <polygon points="108,42 114,45 108,48" fill="#111827"/>
+
+  <!-- Common part 1 -->
+  <rect x="114" y="30" width="144" height="30" rx="4" fill="#ffffff" stroke="#111827" stroke-width="2"/>
+  <text x="186" y="49" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#111827">(1) 線形変換 + 活性化</text>
+
+  <line x1="258" y1="45" x2="282" y2="45" stroke="#111827" stroke-width="1.2"/>
+  <polygon points="282,42 288,45 282,48" fill="#111827"/>
+
+  <!-- Common part 2 -->
+  <rect x="288" y="30" width="114" height="30" rx="4" fill="#ffffff" stroke="#111827" stroke-width="2"/>
+  <text x="345" y="49" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#111827">(2) 線形変換 + Softmax</text>
+
+  <!-- Direct mapping arrows from Top (1),(2) to Bottom (1),(2) -->
+  <!-- Arrow 1: from x=210,y=60 down to MLP box (x=210,y=130) -->
+  <line x1="226" y1="60" x2="226" y2="124" stroke="#111827" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <polygon points="222,124 230,124 226,130" fill="#111827"/>
+  <rect x="134" y="75" width="88" height="16" fill="#ffffff"/>
+  <text x="178" y="86" text-anchor="middle" font-size="8.8" fill="#111827">各層の MLP に対応</text>
+
+  <!-- Arrow 2: from x=348,y=60 down to LM Head box (x=348,y=130) -->
+  <line x1="348" y1="60" x2="348" y2="124" stroke="#111827" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <polygon points="344,124 352,124 348,130" fill="#111827"/>
+  <rect x="352" y="75" width="60" height="16" fill="#ffffff"/>
+  <text x="382" y="86" text-anchor="middle" font-size="8.8" fill="#111827">出力層に対応</text>
+
+  <!-- Bottom Section: LLM -->
+  <rect x="8" y="100" width="404" height="118" rx="6" fill="#ffffff" stroke="#64748b" stroke-width="1"/>
+  <text x="18" y="116" font-size="10" font-weight="bold" fill="#111827">LLM（Transformer）</text>
+
+  <!-- Added: Tokenizer + Embedding -->
+  <rect x="18" y="130" width="76" height="44" rx="4" fill="#e5e7eb" stroke="#374151" stroke-width="1.2" stroke-dasharray="4 2"/>
+  <text x="56" y="148" text-anchor="middle" font-size="9" font-weight="bold" fill="#111827">トークナイザ</text>
+  <text x="56" y="162" text-anchor="middle" font-size="8.5" fill="#111827">+ 埋め込み</text>
+
+  <line x1="94" y1="152" x2="106" y2="152" stroke="#111827" stroke-width="1.2"/>
+  <polygon points="106,149 112,152 106,155" fill="#111827"/>
+
+  <!-- Transformer Layer outer box -->
+  <rect x="112" y="122" width="174" height="60" rx="5" fill="#f8fafc" stroke="#475569" stroke-width="1.1"/>
+  <text x="199" y="178" text-anchor="middle" font-size="8.5" fill="#334155">Transformer 層（× 数十層くり返す）</text>
+
+  <!-- Added: Attention -->
+  <rect x="118" y="130" width="60" height="36" rx="4" fill="#e5e7eb" stroke="#374151" stroke-width="1.2" stroke-dasharray="4 2"/>
+  <text x="148" y="146" text-anchor="middle" font-size="9" font-weight="bold" fill="#111827">Attention</text>
+  <text x="148" y="159" text-anchor="middle" font-size="8" fill="#111827">文脈を参照</text>
+
+  <line x1="178" y1="148" x2="186" y2="148" stroke="#111827" stroke-width="1.1"/>
+  <polygon points="186,145 190,148 186,151" fill="#111827"/>
+
+  <!-- Common 1 inside Transformer: MLP -->
+  <rect x="190" y="130" width="90" height="36" rx="4" fill="#ffffff" stroke="#111827" stroke-width="2"/>
+  <text x="235" y="146" text-anchor="middle" font-size="9" font-weight="bold" fill="#111827">(1) MLP</text>
+  <text x="235" y="159" text-anchor="middle" font-size="8" fill="#111827">線形変換 + 活性化</text>
+
+  <line x1="286" y1="152" x2="296" y2="152" stroke="#111827" stroke-width="1.2"/>
+  <polygon points="296,149 302,152 296,155" fill="#111827"/>
+
+  <!-- Common 2: LM Head + Softmax -->
+  <rect x="302" y="130" width="100" height="44" rx="4" fill="#ffffff" stroke="#111827" stroke-width="2"/>
+  <text x="352" y="148" text-anchor="middle" font-size="9" font-weight="bold" fill="#111827">(2) LM Head</text>
+  <text x="352" y="162" text-anchor="middle" font-size="8.5" fill="#111827">+ Softmax</text>
+
+  <!-- Autoregressive loop arrow -->
+  <path d="M 352 174 L 352 204 L 56 204 L 56 180" fill="none" stroke="#111827" stroke-width="1.3" stroke-dasharray="4 2"/>
+  <polygon points="53,180 59,180 56,174" fill="#111827"/>
+  <rect x="112" y="195" width="194" height="15" fill="#ffffff"/>
+  <text x="209" y="206" text-anchor="middle" font-size="8.8" fill="#111827">予測した 1 トークンを末尾に足してくり返す</text>
+
+  <!-- Monochrome-safe Legend -->
+  <rect x="28" y="228" width="18" height="12" rx="2" fill="#ffffff" stroke="#111827" stroke-width="2"/>
+  <text x="52" y="238" font-size="9" fill="#111827">太実線枠：3 層 NN と共通の仕組み</text>
+
+  <rect x="224" y="228" width="18" height="12" rx="2" fill="#e5e7eb" stroke="#374151" stroke-width="1.2" stroke-dasharray="3 2"/>
+  <text x="248" y="238" font-size="9" fill="#111827">破線・網掛け：LLM で追加</text>
+</svg>

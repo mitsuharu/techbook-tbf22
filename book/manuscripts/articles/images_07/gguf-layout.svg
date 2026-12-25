@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 118" width="420" height="118" font-family="'Noto Sans JP', sans-serif">
+  <rect width="420" height="118" fill="#ffffff"/>
+
+  <text x="12" y="18" font-size="10" font-weight="bold" fill="#111827">GGUF v3 ファイルの先頭から末尾までの構造</text>
+
+  <!-- Horizontal stacked binary bar (monochrome shades) -->
+  <rect x="12" y="28" width="64" height="38" fill="#ffffff" stroke="#111827" stroke-width="1.2"/>
+  <text x="44" y="45" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#111827">ヘッダ</text>
+  <text x="44" y="58" text-anchor="middle" font-size="8.5" fill="#374151">版・件数</text>
+
+  <rect x="76" y="28" width="84" height="38" fill="#f3f4f6" stroke="#111827" stroke-width="1.2"/>
+  <text x="118" y="45" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#111827">メタデータ KV</text>
+  <text x="118" y="58" text-anchor="middle" font-size="8.5" fill="#374151">層数・語彙など</text>
+
+  <rect x="160" y="28" width="86" height="38" fill="#ffffff" stroke="#111827" stroke-width="1.2"/>
+  <text x="203" y="45" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#111827">テンソル一覧</text>
+  <text x="203" y="58" text-anchor="middle" font-size="8.5" fill="#374151">名前・型・位置</text>
+
+  <rect x="246" y="28" width="38" height="38" fill="#f9fafb" stroke="#6b7280" stroke-width="1.1" stroke-dasharray="3 2"/>
+  <text x="265" y="50" text-anchor="middle" font-size="8.5" fill="#4b5563">余白</text>
+
+  <rect x="284" y="28" width="124" height="38" fill="#e5e7eb" stroke="#111827" stroke-width="1.8"/>
+  <text x="346" y="45" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#111827">重みデータ本体</text>
+  <text x="346" y="58" text-anchor="middle" font-size="8.5" fill="#111827">量子化ブロック列</text>
+
+  <!-- Annotations below with clear margin -->
+  <line x1="203" y1="66" x2="203" y2="88" stroke="#111827" stroke-width="1.1"/>
+  <text x="150" y="104" text-anchor="middle" font-size="9" fill="#111827">各重みの先頭オフセットを記録</text>
+
+  <line x1="346" y1="66" x2="346" y2="88" stroke="#111827" stroke-width="1.1"/>
+  <text x="346" y="104" text-anchor="middle" font-size="9" fill="#111827">そのまま mmap で直接参照</text>
+</svg>
