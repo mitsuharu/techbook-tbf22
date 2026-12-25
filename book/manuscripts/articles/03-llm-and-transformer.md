@@ -60,7 +60,9 @@ LLM は文章全体を一度に出力しているわけではありません。�
 
 ### MLP（フィードフォワード層）
 
-Attention で文脈の情報を集めたあと、各トークンごとに MLP（Multi-Layer Perceptron）を通します。ここは第 2 章で作った 3 層ニューラルネットワークとほぼ同じ構造です。近年のモデルでは Gate と Up の 2 つの線形変換の結果を掛け合わせる SwiGLU（$\mathrm{SiLU}\lparen g \rparen \cdot u$）が定番です。
+<!-- textlint-disable prh -->
+Attention で文脈の情報を集めたあと、各トークンごとに MLP（Multi-Layer Perceptron）を通します。ここは第 2 章で作った 3 層ニューラルネットワークとほぼ同じ構造です。近年のモデルでは Gate と Up の 2 つの線形変換の結果を掛け合わせる SwiGLU（$\mathrm{SiLU}(g) \cdot u$）が定番です。
+<!-- textlint-enable prh -->
 
 ## LM Head とサンプリング
 

@@ -49,7 +49,9 @@ LLM にプロンプトを入力すると、自然な日本語やプログラム�
 
 ニューラルネットワークの中でもっとも回数が多い処理は線形変換（Linear 層、または全結合層）です。入力の各数値に重みを掛けて足し合わせ、必要なら切片（バイアス）を足します。
 
-入力ベクトルを $\mathbf{x} = \lparen x_0, x_1, x_2 \rparen$ とし、隠れ層の 1 番目の値 $y_0$ を求める式は次のようになります。
+<!-- textlint-disable prh -->
+入力ベクトルを $\mathbf{x} = (x_0, x_1, x_2)$ とし、隠れ層の 1 番目の値 $y_0$ を求める式は次のようになります。
+<!-- textlint-enable prh -->
 
 $$
 y_0 = w_{00} x_0 + w_{01} x_1 + w_{02} x_2 + b_0
@@ -61,7 +63,9 @@ $$
 \mathbf{y} = W\mathbf{x} + \mathbf{b}
 $$
 
-具体的な数字で試してみましょう。入力は $\mathbf{x} = \lparen 1.0, 2.0, -1.0 \rparen$ です。重みの 1 行目を $\mathbf{w}_0 = \lparen 0.5, -0.25, 1.0 \rparen$、バイアスを $b_0 = 0.1$ とします。
+<!-- textlint-disable prh -->
+具体的な数字で試してみましょう。入力は $\mathbf{x} = (1.0, 2.0, -1.0)$ です。重みの 1 行目を $\mathbf{w}_0 = (0.5, -0.25, 1.0)$、バイアスを $b_0 = 0.1$ とします。
+<!-- textlint-enable prh -->
 
 $$
 y_0 = 0.5 \times 1.0 - 0.25 \times 2.0 - 1.0 \times 1.0 + 0.1 = -0.9
@@ -73,27 +77,29 @@ $$
 
 一次関数を何度組み合わせても、展開して整理すれば結局 1 つの一次関数になってしまいます。ニューラルネットワークでも線形変換だけを何層も重ねるだけでは、直線的な組み合わせしか表現できません。そこで各層の出力に「活性化関数」と呼ばれる非線形関数を挟みます。
 
-入門書では負の値を 0 にして正の値をそのまま通す ReLU（$\max\lparen 0, x \rparen$）がよく紹介されます。近年の LLM（Qwen4 や Llama 系など）では、ReLU を滑らかにした SiLU（Sigmoid Linear Unit）が定番です。SiLU はシグモイド関数 $\sigma\lparen x \rparen$ を使って次のように定義されます。
+<!-- textlint-disable prh -->
+入門書では負の値を 0 にして正の値をそのまま通す ReLU（$\max(0, x)$）がよく紹介されます。近年の LLM（Qwen4 や Llama 系など）では、ReLU を滑らかにした SiLU（Sigmoid Linear Unit）が定番です。SiLU はシグモイド関数 $\sigma(x)$ を使って次のように定義されます。
 
 $$
-\sigma\lparen x \rparen = \frac{1}{1 + e^{-x}}
+\sigma(x) = \frac{1}{1 + e^{-x}}
 $$
 
 $$
-\mathrm{SiLU}\lparen x \rparen = x \cdot \sigma\lparen x \rparen = \frac{x}{1 + e^{-x}}
+\mathrm{SiLU}(x) = x \cdot \sigma(x) = \frac{x}{1 + e^{-x}}
 $$
 
-$x$ が大きな正の数なら $\sigma\lparen x \rparen$ は 1 に近づき、$\mathrm{SiLU}\lparen x \rparen$ はほぼ $x$ のまま通過します。反対に $x$ が大きな負の数なら $\sigma\lparen x \rparen$ と $\mathrm{SiLU}\lparen x \rparen$ はどちらも 0 に近づく仕組みです。0 付近だけ滑らかに曲がるため、学習が安定しやすいという性質があります。
+$x$ が大きな正の数なら $\sigma(x)$ は 1 に近づき、$\mathrm{SiLU}(x)$ はほぼ $x$ のまま通過します。反対に $x$ が大きな負の数なら $\sigma(x)$ と $\mathrm{SiLU}(x)$ はどちらも 0 に近づく仕組みです。0 付近だけ滑らかに曲がるため、学習が安定しやすいという性質があります。
 
 先ほど計算した $y_0 = -0.9$ に SiLU を適用すると、次の値になります。
 
 $$
-\sigma\lparen -0.9 \rparen = \frac{1}{1 + e^{0.9}} \approx 0.289
+\sigma(-0.9) = \frac{1}{1 + e^{0.9}} \approx 0.289
 $$
 
 $$
-\mathrm{SiLU}\lparen -0.9 \rparen = -0.9 \times 0.289 \approx -0.260
+\mathrm{SiLU}(-0.9) = -0.9 \times 0.289 \approx -0.260
 $$
+<!-- textlint-enable prh -->
 
 活性化関数はベクトルの要素ごとに独立して適用するだけなので、実装も単純です。
 
@@ -103,9 +109,11 @@ $$
 
 そのままでは確率として扱いにくいため、すべての値を 0 から 1 の間に収め、合計が 1.0（100％）になるように変換します。この計算が Softmax です。
 
+<!-- textlint-disable prh -->
 $$
-\mathrm{softmax}\lparen z_i \rparen = \frac{e^{z_i}}{\sum_{j=0}^{N-1} e^{z_j}}
+\mathrm{softmax}(z_i) = \frac{e^{z_i}}{\sum_{j=0}^{N-1} e^{z_j}}
 $$
+<!-- textlint-enable prh -->
 
 指数関数 $e^{z}$ を通すことで、すべての値が正になり、元のスコアが大きい要素ほど確率が大きく引き上げられます。
 
@@ -113,11 +121,13 @@ $$
 
 これを防ぐため、実際の推論エンジンでは各要素から最大値 $m = \max_j z_j$ を引いてから指数関数を計算します。数学的には分子と分母に同じ $e^{-m}$ を掛けただけなので、計算結果は変わりません。
 
+<!-- textlint-disable prh -->
 $$
-\mathrm{softmax}\lparen z_i \rparen = \frac{e^{z_i - m}}{\sum_{j=0}^{N-1} e^{z_j - m}}
+\mathrm{softmax}(z_i) = \frac{e^{z_i - m}}{\sum_{j=0}^{N-1} e^{z_j - m}}
 $$
 
-先ほどの例 $\mathbf{z} = \lparen 2.0, 0.5 \rparen$ で計算してみます。最大値は $m = 2.0$ です。
+先ほどの例 $\mathbf{z} = (2.0, 0.5)$ で計算してみます。最大値は $m = 2.0$ です。
+<!-- textlint-enable prh -->
 
 $$
 e^{2.0 - 2.0} = e^{0.0} = 1.000, \qquad e^{0.5 - 2.0} = e^{-1.5} \approx 0.223
