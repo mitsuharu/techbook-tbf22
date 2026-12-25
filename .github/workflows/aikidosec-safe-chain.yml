@@ -1,0 +1,174 @@
+# AikidoSec/safe-chain を利用して、悪意ある npm パッケージが含まれていないかチェックする
+# https://github.com/AikidoSec/safe-chain
+#
+# 使うパッケージマネージャーは、差分ではなくリポジトリの中身（package.json の packageManager、
+# なければロックファイル）から判定する。差分（どのロックファイルが変わったか）で判定すると、
+# package.json だけを変更した PR ではどれにも当てはまらず、検査が素通りしてしまうため。
+#
+# update-safe-chain.yml からも呼び出し（workflow_call）、新しい版の safe-chain で検査が通るかを確かめる。
+
+name: Check npm packages by AikidoSec Safe Chain
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - package.json
+      - package-lock.json
+      - npm-shrinkwrap.json
+      - yarn.lock
+      - pnpm-lock.yaml
+      # 依存の解決先や取得の条件を変えるファイル
+      - .yarnrc.yml
+      - .npmrc
+      # このワークフロー自体を変更したときも動かして確かめる
+      - .github/workflows/aikidosec-safe-chain.yml
+  workflow_call:
+    inputs:
+      safe-chain-version:
+        description: 検査に使う safe-chain の版（省略すると下の env の版）
+        type: string
+        required: false
+      safe-chain-installer-sha256:
+        description: その版のインストーラー（install-safe-chain.sh）の SHA-256
+        type: string
+        required: false
+
+# safe-chain の版と、インストーラーの SHA-256。
+# 月に一度、update-safe-chain.yml が新しい版を調べ、ここを書き換える PR を作る。
+env:
+  AIKIDO_SAFE_CHAIN_VERSION: '1.5.31'
+  AIKIDO_SAFE_CHAIN_INSTALLER_SHA256: 'ab26b19f236e475fcde7d0c5ece39d981061c46babd02a31eb20ad016c86fb0b'
+
+permissions:
+  contents: read
+
+jobs:
+  check-npm-packages-by-aikidosec-safe-chain:
+    # 2025/12/18 時点では ubuntu-slim で AikidoSec/safe-chain が動作しなかったが、2026/12 に試し直して動くことを確かめた。
+    runs-on: ubuntu-slim
+    timeout-minutes: 15
+
+    concurrency:
+      group: aikidosec-safe-chain-${{ github.event.pull_request.number || github.run_id }}
+      cancel-in-progress: true
+
+    steps:
+      # リポジトリをチェックアウト
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Node.jsをセットアップ
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: '.node-version'
+
+      # 使うパッケージマネージャーを決める
+      #   1. package.json の packageManager フィールド
+      #   2. 置かれているロックファイル
+      - name: Detect package manager
+        id: pm
+        run: |
+          MANAGER=$(node -p "(require('./package.json').packageManager || '').split('@')[0]" 2>/dev/null || echo "")
+
+          if [ -n "${MANAGER}" ]; then
+            echo "packageManager フィールドから判定しました: ${MANAGER}"
+          else
+            FOUND=""
+            [ -f yarn.lock ] && FOUND="${FOUND} yarn"
+            [ -f pnpm-lock.yaml ] && FOUND="${FOUND} pnpm"
+            { [ -f package-lock.json ] || [ -f npm-shrinkwrap.json ]; } && FOUND="${FOUND} npm"
+            # shellcheck disable=SC2086
+            set -- ${FOUND}
+
+            if [ "$#" -eq 0 ]; then
+              echo "::error::パッケージマネージャーを判定できません。package.json に packageManager を書くか、ロックファイルをコミットしてください。"
+              exit 1
+            fi
+            if [ "$#" -gt 1 ]; then
+              echo "::error::ロックファイルが複数あります ($*)。package.json の packageManager で使うものを明示してください。"
+              exit 1
+            fi
+
+            MANAGER="$1"
+            echo "ロックファイルから判定しました: ${MANAGER}"
+          fi
+
+          case "${MANAGER}" in
+            npm | yarn | pnpm) ;;
+            *)
+              echo "::error::このワークフローが対応していないパッケージマネージャーです: ${MANAGER}"
+              exit 1
+              ;;
+          esac
+
+          echo "manager=${MANAGER}" >> "$GITHUB_OUTPUT"
+
+      # Yarn Switch で Yarn をインストールする。Yarn は package.json の packageManager の版を使う。
+      # yarnpkg/setup-action にはタグがないため、Yarn のドキュメントが示すコミットに固定する。
+      - name: Setup Yarn
+        if: steps.pm.outputs.manager == 'yarn'
+        uses: yarnpkg/setup-action@c9778d0717d1b46cf29f06ae5ae5ad41c1bb1c1a # main
+
+      # safe-chain をインストールする前に、Yarn Switch で packageManager の版の Yarn を取得しておく。
+      # safe-chain のインストール後は通信が safe-chain のプロキシを通るため、
+      # Yarn Switch（Node.js ではない単体のプログラム）が Yarn をダウンロードできずに失敗する。
+      # 依存のインストールは、取得した Yarn（Node.js）が行うため、safe-chain の検査を通る。
+      - name: Prepare Yarn
+        if: steps.pm.outputs.manager == 'yarn'
+        run: yarn --version
+
+      # AikidoSec Safe Chain をセットアップする。
+      # インストーラーは版を固定し、SHA-256 を検証してから実行する（ダウンロードしたスクリプトをそのままパイプで実行しない）。
+      - name: Install safe-chain
+        env:
+          VERSION: ${{ inputs.safe-chain-version || env.AIKIDO_SAFE_CHAIN_VERSION }}
+          SHA256: ${{ inputs.safe-chain-installer-sha256 || env.AIKIDO_SAFE_CHAIN_INSTALLER_SHA256 }}
+        run: |
+          echo "safe-chain ${VERSION} をインストールします。"
+          installer="${RUNNER_TEMP}/install-safe-chain.sh"
+          curl -fsSL "https://github.com/AikidoSec/safe-chain/releases/download/${VERSION}/install-safe-chain.sh" -o "${installer}"
+          echo "${SHA256}  ${installer}" | sha256sum -c -
+          sh "${installer}" --ci
+          rm "${installer}"
+
+      # ロックファイルどおりに依存をインストールする。
+      # safe-chain が割り込み、悪意あるパッケージを検出すると失敗する。
+      #
+      # ダウンロード中に通信が切れて（socket hang up）失敗することがあるため、3 回まで試す。
+      # 悪意あるパッケージは何度試しても safe-chain が止めるので、やり直しても検査は緩まない。
+      # 失敗の理由で分けないのは、エラーの文言がパッケージマネージャーや版で変わり、判定が壊れやすいため。
+      - name: Install dependencies
+        env:
+          MANAGER: ${{ steps.pm.outputs.manager }}
+        run: |
+          case "${MANAGER}" in
+            yarn)
+              INSTALL="yarn install --immutable"
+              ;;
+            pnpm)
+              corepack enable
+              INSTALL="pnpm install --frozen-lockfile"
+              ;;
+            npm)
+              INSTALL="npm ci"
+              ;;
+          esac
+
+          echo "実行: ${INSTALL}"
+          MAX_ATTEMPTS=3
+          for attempt in $(seq 1 "${MAX_ATTEMPTS}"); do
+            if ${INSTALL}; then
+              exit 0
+            fi
+            if [ "${attempt}" -lt "${MAX_ATTEMPTS}" ]; then
+              echo "::warning::インストールに失敗しました（${attempt}/${MAX_ATTEMPTS} 回目）。10 秒待ってやり直します。"
+              sleep 10
+            fi
+          done
+
+          echo "::error::${MAX_ATTEMPTS} 回試しましたが、インストールに失敗しました。悪意あるパッケージが見つかっていないか、上のログを確かめてください。package.json の依存を変更してロックファイルを更新していない場合は、手元でインストールし直して、ロックファイルもコミットしてください。"
+          exit 1

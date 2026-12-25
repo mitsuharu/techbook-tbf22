@@ -1,0 +1,138 @@
+# タグ「n版」または「n版m刷」（たとえば「初版」、「初版2刷」や「第二版一刷」など）をプッシュすると、
+# 電子版および印刷入稿用 PDF（文字をアウトライン化したものを含む）を添付したリリースが作成されます。
+#
+# [未対応内容]
+# - 電子版 PDF は本文のみで、表紙画像の結合は未対応です。
+# - 表紙データ PSD など、その他のファイルはリリースを編集して、追加してください。
+
+name: Publish and Release PDF
+
+on:
+  push:
+    tags:
+      - '*版'
+      - '*版*刷'
+
+permissions:
+  contents: write
+
+jobs:
+  publish-and-release-pdf:
+    name: Publish and Release PDF
+    # Vivliostyle がブラウザ（Chromium）で PDF を作るため、ubuntu-slim ではなく ubuntu-latest で動かす。
+    # ubuntu-slim のコンテナにはブラウザが必要とするライブラリがなく、1 vCPU で 15 分の上限もあるため。
+    runs-on: ubuntu-latest
+
+    # 環境変数を定義する
+    env:
+      # 生成される PDF のパス
+      EBOOK_PDF_PATH: ./book/output/ebook.pdf
+      EBOOK_COVERED_PDF_PATH: ./book/output/ebook_covered.pdf
+      PRESS_PDF_PATH: ./book/output/press.pdf
+      PRESS_OUTLINE_PDF_PATH: ./book/output/press-outline.pdf
+      COVER_PNG_PATH: ./book/cover/cover.png
+      COVER_PSD_PATH: ./book/cover/*.psd
+    
+    steps:
+
+      # リポジトリをチェックアウト
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Node.jsをセットアップ
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: '.node-version'
+
+      # Yarn Switch で Yarn をインストールする。Yarn は package.json の packageManager の版を使う。
+      # yarnpkg/setup-action にはタグがないため、Yarn のドキュメントが示すコミットに固定する。
+      - name: Setup Yarn
+        uses: yarnpkg/setup-action@c9778d0717d1b46cf29f06ae5ae5ad41c1bb1c1a # main
+      
+      # PDFを作成する
+      - name: make PDF
+        run: |
+          yarn install --immutable
+          
+          yarn build
+          if [ ! -f "${EBOOK_PDF_PATH}" ]; then
+            echo "エラー: 電子版 PDF の生成に失敗しました。"
+            exit 1
+          fi
+
+          # 表紙は任意のため、表紙画像がなければ、表紙付きの PDF を作らずに続ける。
+          # 表紙画像があるのに結合できないときは失敗し、リリースを作らない。
+          yarn cover
+      
+      # 縮めすぎて図の中の文字が読めない電子版 PDF をリリースに添付しないよう、失敗したらリリースを作らない。
+      - name: Check text size
+        run: yarn check:text-size "${EBOOK_PDF_PATH}"
+
+      # 豆腐（□）で表示される文字がある電子版 PDF をリリースに添付しないよう、失敗したらリリースを作らない。
+      - name: Check missing glyphs in ebook
+        run: yarn check:glyphs "${EBOOK_PDF_PATH}"
+
+      # vivliostyle-cli コンテナ（UID 1000）が book/ に書き込めるようにする
+      - name: Fix workspace ownership for vivliostyle container
+        run: sudo chown -R 1000:1000 ${{ github.workspace }}/book
+
+      # 印刷入稿用 PDF を作成（Docker コンテナ内 UID 1000 で実行）
+      - name: Build press PDF
+        run: |
+          make pdf_press
+          if [ ! -f "${PRESS_PDF_PATH}" ]; then
+            echo "エラー: 印刷入稿用 PDF の生成に失敗しました。"
+            exit 1
+          fi
+
+      # 印刷入稿用 PDF が PDF/X-1a のモノクロ印刷に使えるかを検査する。
+      # 問題のある PDF をリリースに添付しないよう、失敗したらリリースを作らない。
+      - name: Check press PDF
+        run: yarn check:press "${PRESS_PDF_PATH}"
+
+      # 印刷入稿用 PDF は Docker で図を描き直して作るため、豆腐がないかも確かめる。
+      - name: Check missing glyphs in press PDF
+        run: yarn check:glyphs "${PRESS_PDF_PATH}"
+
+      # 文字をアウトライン化した印刷入稿用 PDF を、検査に合格した press.pdf から作る。
+      # Ghostscript は Vivliostyle CLI のイメージに入っているものを使う（Docker コンテナ内 UID 1000 で実行）。
+      # アウトライン版はオプションのため、作成や検査に失敗しても通常のリリースは止めない。
+      - name: Build outlined press PDF
+        id: build-outline
+        continue-on-error: true
+        run: make outline_press
+
+      # アウトライン版も、通常の検査に加えて、文字がアウトライン化されていることを確かめる
+      - name: Check outlined press PDF
+        id: check-outline
+        if: ${{ steps.build-outline.outcome == 'success' }}
+        continue-on-error: true
+        run: yarn check:press "${PRESS_OUTLINE_PDF_PATH}" --outlined
+
+      # リリース作成のために所有権を runner に戻す
+      - name: Restore workspace ownership
+        if: always()
+        run: sudo chown -R $(id -u):$(id -g) ${{ github.workspace }}/book
+
+      # 作成か検査に失敗したアウトライン版は、リリースに添付しないよう取り除く。
+      # 所有権を戻したあとでないと、UID 1000 が作ったファイルを削除できない。
+      - name: Remove outlined press PDF that failed
+        if: ${{ steps.check-outline.outcome != 'success' }}
+        run: |
+          echo "::warning::文字をアウトライン化した印刷入稿用 PDF を作れなかったため、リリースに添付しません。ログを確認してください。"
+          rm -f "${PRESS_OUTLINE_PDF_PATH}"
+      
+      # リリースの作成
+      - name: Release
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        with:
+          generate_release_notes: true
+          fail_on_unmatched_files: false
+          files: |
+            ${{ env.EBOOK_PDF_PATH }}
+            ${{ env.EBOOK_COVERED_PDF_PATH }}
+            ${{ env.PRESS_PDF_PATH }}
+            ${{ env.PRESS_OUTLINE_PDF_PATH }}
+            ${{ env.COVER_PNG_PATH }}
+            ${{ env.COVER_PSD_PATH }}

@@ -1,0 +1,63 @@
+# scripts 配下や依存（package.json、yarn.lock）の変更時に、テストと型の検査を実行する。
+
+name: Test on scripts changes
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    # 依存の更新（Dependabot の PR など）は package.json と yarn.lock だけを変えるため、
+    # scripts/** だけでは起動せず、Vitest などの更新でテストが壊れても気付けない。
+    paths:
+      - 'scripts/**'
+      # 参加表明の PR を作るスクリプト（scripts/__tests__/create-entry-pr.test.ts で確かめる）
+      - '.github/scripts/**'
+      - 'package.json'
+      - 'yarn.lock'
+      # テストと型の検査の設定
+      - 'vitest.config.ts'
+      - 'tsconfig.json'
+      # このワークフロー自体を変更したときも動かして確かめる
+      - '.github/workflows/test-on-scripts-change.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    # 軽いジョブなので、1 vCPU のコンテナで動く ubuntu-slim で十分（15 分の上限がある）。
+    runs-on: ubuntu-slim
+
+    steps:
+      # リポジトリをチェックアウト
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Node.js をセットアップ
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: '.node-version'
+
+      # Yarn Switch で Yarn をインストールする。Yarn は package.json の packageManager の版を使う。
+      # yarnpkg/setup-action にはタグがないため、Yarn のドキュメントが示すコミットに固定する。
+      - name: Setup Yarn
+        uses: yarnpkg/setup-action@c9778d0717d1b46cf29f06ae5ae5ad41c1bb1c1a # main
+
+      # 依存関係をインストール
+      - name: Install dependencies
+        run: |
+          yarn install --immutable
+
+      # テストを実行
+      - name: Run tests
+        run: yarn test
+
+      # 型を検査する。Node.js は型を見ずに実行するため、型の誤りはここで見つける。
+      # テストが失敗しても、型の誤りもまとめてわかるよう実行する。
+      - name: Typecheck
+        if: ${{ !cancelled() }}
+        run: yarn typecheck

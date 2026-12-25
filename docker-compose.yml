@@ -1,0 +1,12 @@
+services:
+  lint:
+    build:
+      context: .
+      dockerfile: DockerfileForDockerCompose
+    image: ${TEXT_LINT_IMAGE_NAME}:${TEXT_LINT_IMAGE_TAG}
+    volumes:
+      - .:/workspaces/daigirin-template
+      - /workspaces/daigirin-template/node_modules
+    working_dir: /workspaces/daigirin-template
+    # Yarn は、.yarnrc.yml の yarnPath にあるリポジトリ内のリリースを node で直接実行する。
+    command: ["sh", "-c", "node \"$$(sed -n 's/^yarnPath: *//p' .yarnrc.yml)\" lint"]

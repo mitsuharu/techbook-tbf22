@@ -1,0 +1,122 @@
+# PR を作成したら、電子版と印刷入稿用の PDF を作成して、アーティファクトとしてアップロードする。
+# 印刷入稿用 PDF は、PDF/X-1a のモノクロ印刷に使えるかも検査する（scripts/check-press-pdf.ts）。
+# 2 つの PDF を 1 つのジョブで作るのは、依存のインストールを 1 回で済ませるため。
+#
+# PR へのコメントは、このワークフローの完了をきっかけに動く comment-pdf-on-pr.yml が行う。
+# フォークからの PR でも、このワークフローは読み取り専用のトークンで、secrets なしで動くため、
+# PR のコードを実行しても安全に PDF を作れる。一方でコメントには書き込みの権限が必要なため、
+# PR のコードを実行しない別のワークフロー（workflow_run）に分けている。
+# pull_request_target でフォークのコードを実行する形は、pwn request の危険があるため使わない。
+
+name: Build and Attach PDF on Pull-Request
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-attach-pdf-on-pr:
+    # Vivliostyle がブラウザ（Chromium）で PDF を作るため、ubuntu-slim ではなく ubuntu-latest で動かす。
+    # ubuntu-slim のコンテナにはブラウザが必要とするライブラリがなく、1 vCPU で 15 分の上限もあるため。
+    runs-on: ubuntu-latest
+
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+
+    # 環境変数を定義
+    env:
+      # 生成される PDF のパス
+      PDF_PATH: ./book/output/ebook.pdf
+      PRESS_PDF_PATH: ./book/output/press.pdf
+
+    steps:
+      # リポジトリをチェックアウト
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Node.js をセットアップ
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: '.node-version'
+
+      # Yarn Switch で Yarn をインストールする。Yarn は package.json の packageManager の版を使う。
+      # yarnpkg/setup-action にはタグがないため、Yarn のドキュメントが示すコミットに固定する。
+      - name: Setup Yarn
+        uses: yarnpkg/setup-action@c9778d0717d1b46cf29f06ae5ae5ad41c1bb1c1a # main
+
+      # 電子版 PDF を作成する
+      - name: make PDF
+        run: |
+          yarn install --immutable
+          yarn build
+
+      # PDF が生成されたかどうかをチェックする
+      - name: Check if PDF exists
+        run: |
+          if [ ! -f "${PDF_PATH}" ]; then
+            echo "エラー: PDF の生成に失敗しました。"
+            exit 1
+          fi
+
+      # アーティファクトとして電子版 PDF をアップロードする
+      # アーティファクトの名前（ebook.pdf、press.pdf）と「Check press PDF」「Check text size」の手順の名前は、
+      # comment-pdf-on-pr.yml がコメントを作るときに参照するため、変えるときは両方を直す。
+      - name: Upload PDF as artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: artifact-upload-step
+        with:
+          name: "ebook.pdf"
+          path: "${{ env.PDF_PATH }}"
+          if-no-files-found: error
+          archive: false
+
+      # 印刷入稿用 PDF を作成する。
+      # リリース時の make pdf_press（Docker）ではなく yarn で作る。
+      # 設定ファイルは共通で、Docker イメージの取得と権限の調整を省いて PR の CI を軽く保つため。
+      - name: Build press PDF
+        id: build-press
+        run: yarn build:press
+
+      # 印刷入稿用 PDF を検査する
+      - name: Check press PDF
+        id: check-press
+        run: yarn check:press "${PRESS_PDF_PATH}"
+
+      # 検査の結果にかかわらず、レビューで確かめられるように印刷入稿用 PDF をアップロードする
+      - name: Upload press PDF as artifact
+        id: press-upload-step
+        if: ${{ !cancelled() && steps.build-press.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: "press.pdf"
+          path: "${{ env.PRESS_PDF_PATH }}"
+          if-no-files-found: ignore
+          archive: false
+
+      # 1 ページより高い図は、テーマの CSS でページの高さまで縮めて表示される。
+      # 縮めすぎて図の中の文字が読めなくなった（4pt 未満）電子版 PDF は本として致命的なため、エラーにする。
+      # レビューで PDF を確かめられるように、PDF をアップロードしたあとの最後の手順にしている。
+      - name: Check text size
+        if: ${{ !cancelled() }}
+        run: yarn check:text-size "${PDF_PATH}"
+
+      # フォントに字形がなく、豆腐（□）で表示される文字がある PDF は本として致命的なため、エラーにする。
+      # Mermaid の図は OS のフォントで描かれるため、日本語のフォントがない環境で作ると図の日本語が豆腐になる。
+      # 印刷入稿用 PDF も、図を描き直して作るため、両方を確かめる。片方が失敗しても、もう片方も確かめる。
+      # 手順の名前は、comment-pdf-on-pr.yml がコメントを作るときに参照するため、変えるときは両方を直す。
+      - name: Check missing glyphs
+        if: ${{ !cancelled() }}
+        run: |
+          status=0
+          yarn check:glyphs "${PDF_PATH}" || status=1
+          if [ -f "${PRESS_PDF_PATH}" ]; then
+            yarn check:glyphs "${PRESS_PDF_PATH}" || status=1
+          fi
+          exit "${status}"
