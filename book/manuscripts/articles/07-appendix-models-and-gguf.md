@@ -59,7 +59,7 @@ GGUF（GGML Unified Format）は、`llama.cpp`を中心に広まったローカ�
 GGUF v3 のバイナリ内部は先頭から順に次のレイアウトになっています。
 
 ```mermaid
-flowchart LR
+flowchart TD
     HDR["ヘッダ\n(GGUF マジック・版・件数)"] --> KV["メタデータ KV\n(層数・次元・語彙など)"]
     KV --> TI["テンソル一覧\n(名前・形状・量子化型・オフセット)"]
     TI --> PAD["アライメント調整\n(既定 32 バイト)"]

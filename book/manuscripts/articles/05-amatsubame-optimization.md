@@ -46,7 +46,7 @@ RTX 4070 の VRAM 帯域（約 504 GB/s）で考えると、読むデータ量�
 この性質に合わせ、`amatsubame`では次の 3 階層オフロードを設計しました。
 
 ```mermaid
-flowchart LR
+flowchart TD
     SSD["NVMe SSD / RAM\n(Engram 11.52 GB + 全重み mmap)"] -->|"16 行 (1.1 KB) のみ展開"| CPU["CPU (AVX2)\nコールド Expert 計算"]
     SSD -->|"必要時のみ DMA 転送"| VRAM["GPU VRAM\n(常駐重み + 推論状態 + MoE スラブプール)"]
     CPU -->|"計算結果のみ合流"| VRAM

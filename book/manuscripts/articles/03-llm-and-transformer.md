@@ -25,7 +25,7 @@ profile: |
 LLM に「日本の首都は」と入力すると、「東京」という続きが返ってきます。モデルの内部では次の 5 つの段階を順番に通過しています。
 
 ```mermaid
-flowchart LR
+flowchart TD
     T["1. 入力テキスト"] --> TOK["2. トークナイザ\n(ID 列へ変換)"]
     TOK --> EMB["3. 埋め込み\n(ベクトル列へ変換)"]
     EMB --> TR["4. Transformer 層\n(数十層くり返し)"]
