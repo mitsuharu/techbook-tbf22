@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 205" width="420" height="205" font-family="'Noto Sans JP', sans-serif">
+  <rect width="420" height="205" fill="#ffffff"/>
+
+  <!-- Top box: 3-layer NN -->
+  <rect x="8" y="8" width="404" height="66" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="20" y="26" font-size="10.5" font-weight="bold" fill="#334155">3 層ニューラルネットワーク（第 1・2 章）</text>
+
+  <rect x="20" y="36" width="66" height="28" rx="5" fill="#ffffff" stroke="#64748b"/>
+  <text x="53" y="54" text-anchor="middle" font-size="10" fill="#1e293b">数値入力</text>
+
+  <line x1="86" y1="50" x2="104" y2="50" stroke="#475569" stroke-width="1.3"/>
+  <polygon points="104,47 110,50 104,53" fill="#475569"/>
+
+  <rect x="110" y="36" width="136" height="28" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.3"/>
+  <text x="178" y="54" text-anchor="middle" font-size="10" fill="#1e3a8a">線形変換 + 活性化関数</text>
+
+  <line x1="246" y1="50" x2="264" y2="50" stroke="#475569" stroke-width="1.3"/>
+  <polygon points="264,47 270,50 264,53" fill="#475569"/>
+
+  <rect x="270" y="36" width="130" height="28" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.3"/>
+  <text x="335" y="54" text-anchor="middle" font-size="10" fill="#1e3a8a">線形変換 + Softmax</text>
+
+  <!-- Down arrow -->
+  <line x1="210" y1="74" x2="210" y2="90" stroke="#475569" stroke-width="1.5"/>
+  <polygon points="206,90 214,90 210,96" fill="#475569"/>
+  <text x="220" y="88" font-size="9.5" fill="#475569">基本部品は同じ＋文章用の仕組みを追加</text>
+
+  <!-- Bottom box: LLM -->
+  <rect x="8" y="98" width="404" height="98" rx="8" fill="#fefce8" stroke="#ca8a04" stroke-width="1.2"/>
+  <text x="20" y="116" font-size="10.5" font-weight="bold" fill="#854d0e">LLM / Transformer（第 3 章以降）</text>
+
+  <rect x="20" y="126" width="84" height="36" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+  <text x="62" y="142" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#92400e">トークナイザ</text>
+  <text x="62" y="155" text-anchor="middle" font-size="9" fill="#78350f">+ 埋め込み</text>
+
+  <line x1="104" y1="144" x2="118" y2="144" stroke="#475569" stroke-width="1.3"/>
+  <polygon points="118,141 124,144 118,147" fill="#475569"/>
+
+  <rect x="124" y="124" width="150" height="40" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.3"/>
+  <text x="199" y="141" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1e3a8a">Attention + MLP (× 数十層)</text>
+  <text x="199" y="156" text-anchor="middle" font-size="9" fill="#1e40af">文脈参照 + 線形変換・活性化</text>
+
+  <line x1="274" y1="144" x2="288" y2="144" stroke="#475569" stroke-width="1.3"/>
+  <polygon points="288,141 294,144 288,147" fill="#475569"/>
+
+  <rect x="294" y="126" width="106" height="36" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.3"/>
+  <text x="347" y="142" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1e3a8a">LM Head + Softmax</text>
+  <text x="347" y="155" text-anchor="middle" font-size="9" fill="#1e40af">次の 1 トークン予測</text>
+
+  <!-- Autoregressive loop arrow -->
+  <path d="M 347 162 L 347 182 L 62 182 L 62 168" fill="none" stroke="#d97706" stroke-width="1.4"/>
+  <polygon points="59,168 65,168 62,162" fill="#d97706"/>
+  <text x="205" y="179" text-anchor="middle" font-size="9.5" fill="#92400e">予測した 1 トークンを末尾に足してくり返す</text>
+</svg>

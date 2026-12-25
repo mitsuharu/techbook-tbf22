@@ -15,7 +15,7 @@ profile: |
 
 第 1 章では 3 層ニューラルネットワークの推論が線形変換、活性化関数、Softmax の 3 つの計算で成り立つことを確認しました。この章ではその計算を外部ライブラリを使わず、標準の Swift だけで実装してみます。
 
-コードの書き方は`amatsubame`の参照実装である`CPUBackend`と同じ考え方にそろえます。ここで作った小さな部品がそのまま第 4 章以降の推論エンジンの理解につながります。
+コードの書き方は amatsubame の参照実装である CPUBackend と同じ考え方にそろえます。ここで作った小さな部品がそのまま第 4 章以降の推論エンジンの理解につながります。
 
 ## 行列を 1 次元配列でもつ理由
 
@@ -24,9 +24,9 @@ Swift で行列を表現しようとすると、最初は`[[Float]]`のような
 理由は主に 2 つあります。
 
 1. メモリ上にデータが連続して並ぶため、CPU のキャッシュを活用しやすく、ポインタ経由の高速な読み書きや GPU 転送もしやすい
-2. 行列だけでなく 3 次元・4 次元の配列（テンソル）も同じ 1 次元バッファと形状情報（`shape`）で統一して扱える
+2. 行列だけでなく 3 次元・4 次元の配列（テンソル）も同じ 1 次元バッファと形状情報（shape）で統一して扱える
 
-`outFeatures`行`inFeatures`列の行列を 1 次元配列に並べる場合、行優先（Row-major）と呼ばれる方式を使います。`row`行目の`col`列目の要素はインデックス`row * inFeatures + col`に配置します。
+outFeatures 行 inFeatures 列の行列を 1 次元配列に並べる場合、行優先（Row-major）と呼ばれる方式を使います。row 行目の col 列目の要素はインデックス`row * inFeatures + col`に配置します。
 
 ```swift
 import Foundation
@@ -41,15 +41,15 @@ struct LinearLayer {
 }
 ```
 
-`amatsubame`でも、`TensorShape`とバイト配列（`DeviceBuffer`）を分ける同じ構造を採用しています。
+amatsubame でも、TensorShape とバイト配列（DeviceBuffer）を分ける同じ構造を採用しています。
 
 ## 3 つの基本演算を Swift で実装する
 
 第 1 章の数式を、そのまま Swift の関数として書きます。
 
-### 線形変換（`linear`）
+### 線形変換（linear）
 
-入力ベクトル`x`（長さ`inFeatures`）と重み行列`weight`（`outFeatures x inFeatures`）から、出力ベクトル`y`（長さ`outFeatures`）を計算します。
+入力ベクトル x（長さ inFeatures）と重み行列 weight（outFeatures × inFeatures）から、出力ベクトル y（長さ outFeatures）を計算します。
 
 ```swift
 func linear(input x: [Float], layer: LinearLayer) -> [Float] {
@@ -69,9 +69,9 @@ func linear(input x: [Float], layer: LinearLayer) -> [Float] {
 }
 ```
 
-外側のループが出力の各要素`o`、内側のループが入力の次元`k`です。第 1 章で手計算した内積そのものが、`acc += x[k] * layer.weight[rowOffset + k]`の 1 行に対応しています。
+外側のループが出力の各要素 o、内側のループが入力の次元 k です。第 1 章で手計算した内積そのものが、`acc += x[k] * layer.weight[rowOffset + k]`の 1 行に対応しています。
 
-### 活性化関数（`silu`）
+### 活性化関数（silu）
 
 要素ごとに`v / (1.0 + expf(-v))`を計算します。
 
@@ -86,11 +86,11 @@ func silu(_ x: [Float]) -> [Float] {
 }
 ```
 
-実は`amatsubame`の`Sources/AmatsubameCPU/CPUBackend.swift`にある`silu`の実装も、ほとんど同じループで書かれています。
+実は amatsubame の`Sources/AmatsubameCPU/CPUBackend.swift`にある silu の実装も、ほとんど同じループで書かれています。
 
-### 確率への変換（`softmax`）
+### 確率への変換（softmax）
 
-オーバーフローを防ぐため、まず配列の最大値`maxVal`を求めてから指数関数を計算します。
+オーバーフローを防ぐため、まず配列の最大値 maxVal を求めてから指数関数を計算します。
 
 ```swift
 func softmax(_ logits: [Float]) -> [Float] {
@@ -163,13 +163,13 @@ print("logits:", result.logits)
 print("probs :", result.probs)
 ```
 
-このコードを実行すると、`logits`として 2 つの実数が得られ、`probs`として合計が`1.0`になる確率配列が出力されます。もし`probs[0]`のほうが`probs[1]`より大きければ、このネットワークは「クラス 0 の可能性が高い」と判断したことになります。
+このコードを実行すると、logits として 2 つの実数が得られ、probs として合計が 1.0 になる確率配列が出力されます。もし`probs[0]`のほうが`probs[1]`より大きければ、このネットワークは「クラス 0 の可能性が高い」と判断したことになります。
 
 ## 複数データをまとめて計算する（GEMV と GEMM）
 
-先ほどの`linear`関数は、入力ベクトルが 1 本だけの計算でした。これは行列とベクトルの積なので、数値計算の世界では GEMV（General Matrix-Vector Multiplication）と呼ばれます。
+先ほどの linear 関数は、入力ベクトルが 1 本だけの計算でした。これは行列とベクトルの積なので、数値計算の世界では GEMV（General Matrix-Vector Multiplication）と呼ばれます。
 
-一方、入力ベクトルを`rows`本まとめて行列として渡すと、行列と行列の積になります。こちらは GEMM（General Matrix-Matrix Multiplication）と呼ばれます。
+一方、入力ベクトルを rows 本まとめて行列として渡すと、行列と行列の積になります。こちらは GEMM（General Matrix-Matrix Multiplication）と呼ばれます。
 
 ```swift
 func linearBatch(
@@ -200,8 +200,8 @@ func linearBatch(
 
 今回書いたコードは GPU や SIMD 命令を使っていない素朴なループです。巨大な LLM をこのコードだけで動かすと、1 文字出すのに何秒もかかってしまいます。
 
-それでも、`amatsubame`では最初にこの素朴な CPU 実装（`CPUBackend`）を丁寧に作りました。最初から GPU シェーダーで推論グラフ全体を書くと、出力がおかしくなったときに「数式の解釈ミス」なのか「GPU のメモリ配置や同期のバグ」なのか切り分けにくくなるからです。
+それでも、amatsubame では最初にこの素朴な CPU 実装（CPUBackend）を丁寧に作りました。最初から GPU シェーダーで推論グラフ全体を書くと、出力がおかしくなったときに「数式の解釈ミス」なのか「GPU のメモリ配置や同期のバグ」なのか切り分けにくくなるからです。
 
-`amatsubame`では、`linear`や`silu`、`softmax`といった基本演算を`ComputeBackend`という Swift のプロトコルにまとめています。まず`CPUBackend`で PyTorch の出力と数値が一致することを確認したうえで、同じプロトコルを実装した`VulkanBackend`へ差し替えて出力を比較します。こうしておけば、1 つの演算ごとに正しさを確かめながら高速化を進められるのです。
+amatsubame では linear や silu、softmax といった基本演算を ComputeBackend という Swift のプロトコルにまとめています。まず CPUBackend で PyTorch の出力と数値が一致することを確認したうえで、同じプロトコルを実装した VulkanBackend へ差し替えて出力を比較します。こうしておけば、1 つの演算ごとに正しさを確かめながら高速化を進められるのです。
 
 ここまでで、ニューラルネットワークの推論をコードとして自分の手で動かせるようになりました。次の第 3 章ではこの 3 層ネットワークから実際の LLM（Transformer）へ何が足されているのかを整理します。

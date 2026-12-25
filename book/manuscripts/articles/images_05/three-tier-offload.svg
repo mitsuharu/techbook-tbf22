@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 156" width="420" height="156" font-family="'Noto Sans JP', sans-serif">
+  <rect width="420" height="156" fill="#ffffff"/>
+
+  <!-- Tier 2 / Tier 1: SSD / RAM -->
+  <rect x="10" y="10" width="400" height="40" rx="6" fill="#f8fafc" stroke="#64748b" stroke-width="1.2"/>
+  <text x="210" y="27" text-anchor="middle" font-size="10" font-weight="bold" fill="#1e293b">Tier 1 / 2: System RAM + NVMe SSD (mmap)</text>
+  <text x="210" y="42" text-anchor="middle" font-size="9" fill="#475569">Engram テーブル (11.52 GB・VRAM ゼロ) + 全 MoE 重み</text>
+
+  <!-- Arrows down -->
+  <line x1="108" y1="50" x2="108" y2="86" stroke="#475569" stroke-width="1.3"/>
+  <polygon points="105,86 111,86 108,92" fill="#475569"/>
+  <text x="108" y="72" text-anchor="middle" font-size="8.8" fill="#334155">16 行 (1.1 KB) のみ展開</text>
+
+  <line x1="312" y1="50" x2="312" y2="86" stroke="#2563eb" stroke-width="1.3"/>
+  <polygon points="309,86 315,86 312,92" fill="#2563eb"/>
+  <text x="312" y="72" text-anchor="middle" font-size="8.8" fill="#1e40af">必要時のみ DMA 転送</text>
+
+  <!-- CPU Box -->
+  <rect x="10" y="92" width="184" height="52" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.3"/>
+  <text x="102" y="110" text-anchor="middle" font-size="10" font-weight="bold" fill="#92400e">CPU (AVX2 SIMD)</text>
+  <text x="102" y="125" text-anchor="middle" font-size="9" fill="#78350f">Engram 展開 + コールド Expert 計算</text>
+  <text x="102" y="138" text-anchor="middle" font-size="8.5" fill="#78350f">(PCIe 待ちを避けて並列処理)</text>
+
+  <!-- Arrow CPU -> GPU -->
+  <line x1="194" y1="118" x2="218" y2="118" stroke="#d97706" stroke-width="1.4"/>
+  <polygon points="218,115 224,118 218,121" fill="#d97706"/>
+  <text x="209" y="112" text-anchor="middle" font-size="8.5" fill="#92400e">合流</text>
+
+  <!-- GPU VRAM Box -->
+  <rect x="224" y="92" width="186" height="52" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.3"/>
+  <text x="317" y="110" text-anchor="middle" font-size="10" font-weight="bold" fill="#1e3a8a">Tier 0: GPU VRAM (12 GB)</text>
+  <text x="317" y="125" text-anchor="middle" font-size="9" fill="#1e40af">常駐重み (2.8 GB) + 推論状態 (0.8 GB)</text>
+  <text x="317" y="138" text-anchor="middle" font-size="8.5" fill="#1e40af">+ MoE スラブプール (LRU キャッシュ)</text>
+</svg>
